@@ -262,9 +262,10 @@ rebuildComposer(4);
 
 // Actualizar posición de la sombra solar siguiendo al jugador (con texel-snapping para evitar temblores)
 const _shMat=new T.Matrix4(), _shPos=new T.Vector3();
+let _playerPosReady=false;
 function updateSunShadowFollow(){
   if(!sun.castShadow) return;
-  const cx=dr?dr.x:px, cy=dr?G(dr.x,dr.z):py, cz=dr?dr.z:pz;
+  const cx=_playerPosReady?(dr?dr.x:px):6, cy=_playerPosReady?(dr?G(dr.x,dr.z):py):G(6,30), cz=_playerPosReady?(dr?dr.z:pz):30;
   // Alinear centro a rejilla de 1.0 m para suavidad total sin shimmering
   const sx=Math.round(cx), sy=Math.round(cy), sz=Math.round(cz);
   sun.target.position.set(sx, sy, sz);
@@ -6761,7 +6762,7 @@ EL('bhorn').onclick=()=>{if(dr&&dr.isBluetoothCar){playRawSeg(1,1,1.1);subtitle(
 hud();
 
 const STEP=.52,PL=[[-104.4,-94.4,44.0,123.0,.22],[-94.4,-54.4,44.0,50.0,.22],[-130.0,-126.0,50.0,150.0,.22],[-94.4,-80.4,112.2,122.0,.26],[-290,290,7.6,11.0,.22],[-290,-121.8,22.0,25.4,.22],[-103.5,17.5,22.0,25.4,.22],[46.0,290,22.0,25.4,.22],...(window._CM_PL||[])],SL=BL.map(b=>[b[0],b[1],b[2],b[3],b[4]===undefined?1e9:b[4],b[5]===undefined?0:b[5]]);
-let py=G(6,30),pvy=0,onG=true;
+let py=G(6,30),pvy=0,onG=true;_playerPosReady=true;
 function floorAt(x,z,y){let f=G(x,z);for(const b of PL){if(x>b[0]-.25&&x<b[1]+.25&&z>b[2]-.25&&z<b[3]+.25&&b[4]<=y+STEP&&b[4]>f)f=b[4]}for(const b of BL){if(x>b[0]&&x<b[1]&&z>b[2]&&z<b[3]&&b[4]<=y+STEP&&b[4]>f)f=b[4]}return f}
 function vert(dt){const fl=floorAt(px,pz,py);if(onG&&K.h){pvy=7.6;onG=false}pvy-=18*dt;py+=pvy*dt;if(py<=fl){py=fl;pvy=0;onG=true}else if(py-fl<.08&&pvy<=0)onG=true;if(py< G(px,pz)-4.5){px=6;pz=30;py=G(px,pz);pvy=0;onG=true;showMsg('Has caído. Vuelves al punto de salida',1800)}}
 const bj=EL('bjump');bj.addEventListener('pointerdown',e=>{e.preventDefault();K.h=1;try{bj.setPointerCapture(e.pointerId)}catch(_e){}});['pointerup','pointercancel'].forEach(n=>bj.addEventListener(n,()=>{K.h=0}));
